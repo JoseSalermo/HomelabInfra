@@ -1,0 +1,30 @@
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: homelab-vault
+    restart: unless-stopped
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+      SKIP_CHOWN: "true"
+      SKIP_SETCAP: "true"
+    cap_add:
+      - IPC_LOCK
+    command: server
+    volumes:
+      - ./vault/config:/vault/config:ro
+      - ./vault/policies:/vault/policies:ro
+      - vault-data:/vault/file
+    networks:
+      homelab:
+        aliases:
+          - vault
+
+networks:
+  homelab:
+    name: ${HOMELAB_DOCKER_NETWORK:-homelab}
+
+volumes:
+  vault-data:
+    name: homelab-vault-data
