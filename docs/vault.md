@@ -84,10 +84,10 @@ VAULT_ROOT_TOKEN="$(awk -F': ' '/Initial Root Token:/ {print $2}' vault/keys/vau
 docker compose exec -T -e VAULT_TOKEN="$VAULT_ROOT_TOKEN" vault vault kv put secret/financial-market-report \
   FMP_API_KEY="..." \
   NEWS_API_KEY="..." \
-  SENDER_EMAIL="..." \
-  TARGET_EMAIL="..." \
   GMAIL_APP_PASSWORD="..."
 ```
+
+Email sender and target addresses are normal FinancialMarketReport settings, not Vault secrets. Configure them on that app's Settings page.
 
 The corresponding app `.env` should use:
 
