@@ -1,0 +1,47 @@
+# BLE advertising proxy that lets Home Assistant control the Kviflon ceiling fan
+# (FanLamp Pro protocol) through the ha-ble-adv custom integration.
+#
+# Board: ELEGOO ESP-32 (classic ESP32, CP2102 USB serial).
+
+esphome:
+  name: ceiling-fan-proxy
+  friendly_name: Ceiling Fan Proxy
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+external_components:
+  - source: github://NicoIIT/esphome-ble_adv_proxy
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  # Both are required by ble_adv_proxy since ESPHome 2025.7.0.
+  custom_services: true
+  homeassistant_services: true
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+ble_adv_proxy:
+  use_max_tx_power: true
+
+sensor:
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
+  - platform: uptime
+    name: Uptime
+
+button:
+  - platform: restart
+    name: Restart

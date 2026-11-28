@@ -4,6 +4,9 @@
 vault/keys/*
 vault/tokens/*
 
+esphome/secrets.yaml
+esphome/.esphome/
+
 __pycache__/
 .pytest_cache/
 .DS_Store
