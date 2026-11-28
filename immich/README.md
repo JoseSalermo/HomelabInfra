@@ -17,11 +17,11 @@ built on the QuMagie photo backups in `/share/Shared/Photos`.
 
 ```sh
 cd /share/CACHEDEV1_DATA/Jose/Projects/HomelabInfra/immich
-cp -n .env.example .env
+[ -f .env ] || cp .env.example .env   # BusyBox cp has no -n
 # Set DB_PASSWORD to a random value (letters and digits only):
 sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)/" .env
 touch immichframe/api.key && chmod 600 immichframe/api.key   # filled in step 5
-docker compose up -d immich-server database redis
+docker compose up -d immich-server immich-machine-learning database redis   # ImmichFrame comes after the API key
 ```
 
 (`docker` may need the full path `/share/CACHEDEV1_DATA/.qpkg/container-station/bin/docker`.
@@ -57,9 +57,32 @@ After editing: `docker compose restart immichframe`.
 
 ## Faces and smart search (optional)
 
+The machine-learning container always runs and idles until it is used.
+To turn it on, all in the web UI:
+
+1. Administration → Settings → Machine Learning Settings → enable → Save.
+2. Administration → Job Queues → **Missing** on Smart Search and Face Detection
+   (Facial Recognition follows automatically). Roughly a day or two for ~118k photos.
+3. Name the people under People. ImmichFrame can then filter by person (`People:` in `Settings.yml`).
+
+## Updates
+
+`update.sh` runs `docker compose pull`, `up -d` and `image prune`, waits for Immich to
+answer, logs to `data/update.log`, and reports the result to Home Assistant
+(`HA_WEBHOOK_URL` in `.env`), which sends a phone notification.
+
+Only the `v3` tag moves (Immich ships breaking changes in major versions only), plus
+ImmichFrame `latest`. Postgres and valkey are pinned by digest and change only when this
+compose file is updated to match a new upstream release. Read the release notes before
+moving to a new major version.
+
+Weekly schedule (Mondays 01:00, NAS local time), installed on the QNAP. QNAP rebuilds
+the crontab from `/etc/config/crontab`, so add it there:
+
 ```sh
-docker compose --profile ml up -d
+echo '0 1 * * 1 /share/CACHEDEV1_DATA/Jose/Projects/HomelabInfra/immich/update.sh >/dev/null 2>&1' >> /etc/config/crontab
+crontab /etc/config/crontab && /etc/init.d/crond.sh restart
+crontab -l | grep immich
 ```
 
-Then turn Machine Learning back on (step 2) and run the Face Detection and Smart Search jobs
-under Administration → Jobs. Lets ImmichFrame filter by person (`People:` in `Settings.yml`).
+Run it by hand any time: `./update.sh && tail data/update.log`.

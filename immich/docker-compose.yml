@@ -4,8 +4,8 @@
 #   https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
 # Changes from upstream:
 #   - The QuMagie photo share is mounted read-only as an external library.
-#   - Machine learning (faces / smart search) sits behind the `ml` profile
-#     and is off unless started with `docker compose --profile ml up -d`.
+#   - Machine learning (faces / smart search) always runs; it idles until
+#     it is turned on in Immich > Administration > Settings.
 #   - Adds ImmichFrame and joins the shared `homelab` network so PortalApp
 #     can health-check both services.
 #
@@ -43,9 +43,8 @@ services:
   immich-machine-learning:
     container_name: immich_machine_learning
     image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
-    # Off by default. Enable with: docker compose --profile ml up -d
-    # and turn Machine Learning on in Immich > Administration > Settings.
-    profiles: ["ml"]
+    # Idles (models unload after a few minutes) until Machine Learning is
+    # turned on in Immich > Administration > Settings.
     volumes:
       - model-cache:/cache
     env_file:
