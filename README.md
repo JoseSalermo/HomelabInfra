@@ -38,11 +38,13 @@ P=/share/CACHEDEV1_DATA/Jose/Projects
 cat >> /etc/config/crontab <<CRON
 0 1 * * 1 $P/HomelabInfra/immich/update.sh >/dev/null 2>&1
 0 2 * * 1 $P/HomelabInfra/scripts/compose-update.sh Vaultwarden $P/QnapVaultwarden scripts/backup.sh >/dev/null 2>&1
+0 3 * * * $P/QnapVaultwarden/scripts/backup.sh >> $P/HomelabInfra/logs/Vaultwarden-backup.log 2>&1
 CRON
 crontab /etc/config/crontab && /etc/init.d/crond.sh restart
 crontab -l | grep compose-update\|update.sh
 ```
 
 Vaultwarden runs its `scripts/backup.sh` first and is not updated if the backup fails.
+Its backup also runs nightly at 03:00 (installed 2026-11-28).
 Vault is deliberately **not** auto-updated: a recreated container comes back sealed and
 needs a manual unseal.
