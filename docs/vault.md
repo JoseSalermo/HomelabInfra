@@ -73,9 +73,14 @@ Create the read-only policy and app token:
 ```bash
 VAULT_ROOT_TOKEN="$(awk -F': ' '/Initial Root Token:/ {print $2}' vault/keys/vault-init.txt)"
 docker compose exec -T -e VAULT_TOKEN="$VAULT_ROOT_TOKEN" vault vault policy write financial-market-report /vault/policies/financial-market-report.hcl
-docker compose exec -T -e VAULT_TOKEN="$VAULT_ROOT_TOKEN" vault vault token create -policy=financial-market-report -field=token > vault/tokens/financial-market-report-token.txt
+docker compose exec -T -e VAULT_TOKEN="$VAULT_ROOT_TOKEN" vault vault token create -policy=financial-market-report -period=720h -field=token > vault/tokens/financial-market-report-token.txt
 chmod 600 vault/tokens/financial-market-report-token.txt
 ```
+
+`-period=720h` makes the token renewable forever, as long as it is renewed at least every
+30 days. `scripts/vault-renew.sh` does that weekly (see the README's "Weekly updates").
+After changing a token, recreate the app (`docker compose up -d --force-recreate`), because
+`docker restart` keeps the old environment.
 
 Write the app secrets:
 
