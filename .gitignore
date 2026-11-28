@@ -10,6 +10,8 @@ esphome/.esphome/
 immich/data/
 immich/immichframe/api.key
 
+logs/
+
 __pycache__/
 .pytest_cache/
 .DS_Store

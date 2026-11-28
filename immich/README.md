@@ -67,22 +67,11 @@ To turn it on, all in the web UI:
 
 ## Updates
 
-`update.sh` runs `docker compose pull`, `up -d` and `image prune`, waits for Immich to
-answer, logs to `data/update.log`, and reports the result to Home Assistant
-(`HA_WEBHOOK_URL` in `.env`), which sends a phone notification.
+`update.sh` runs the shared `../scripts/compose-update.sh` for this stack (pull, `up -d`,
+wait until healthy, prune, phone notification through Home Assistant). Schedule and
+setup are in the main [README](../README.md#weekly-updates). Log: `../logs/Immich-update.log`.
 
 Only the `v3` tag moves (Immich ships breaking changes in major versions only), plus
 ImmichFrame `latest`. Postgres and valkey are pinned by digest and change only when this
 compose file is updated to match a new upstream release. Read the release notes before
 moving to a new major version.
-
-Weekly schedule (Mondays 01:00, NAS local time), installed on the QNAP. QNAP rebuilds
-the crontab from `/etc/config/crontab`, so add it there:
-
-```sh
-echo '0 1 * * 1 /share/CACHEDEV1_DATA/Jose/Projects/HomelabInfra/immich/update.sh >/dev/null 2>&1' >> /etc/config/crontab
-crontab /etc/config/crontab && /etc/init.d/crond.sh restart
-crontab -l | grep immich
-```
-
-Run it by hand any time: `./update.sh && tail data/update.log`.

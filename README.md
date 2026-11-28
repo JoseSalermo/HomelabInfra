@@ -21,3 +21,28 @@ http://localhost:8200
 ```
 
 Setup details are in [docs/vault.md](docs/vault.md).
+
+## Weekly updates
+
+`scripts/compose-update.sh <name> <stack dir> [pre-update hook]` updates one compose
+stack: optional pre-update hook (aborts on failure), `docker compose pull` + `up -d`,
+waits until every container is running and healthy, prunes old images, and POSTs the
+result to `HA_WEBHOOK_URL` in this repo's `.env`. A Home Assistant automation turns that
+into a phone notification. Logs: `logs/<name>-update.log`.
+
+QNAP cron (NAS local time, Mondays). QNAP rebuilds the crontab from
+`/etc/config/crontab`, so entries go there:
+
+```sh
+P=/share/CACHEDEV1_DATA/Jose/Projects
+cat >> /etc/config/crontab <<CRON
+0 1 * * 1 $P/HomelabInfra/immich/update.sh >/dev/null 2>&1
+0 2 * * 1 $P/HomelabInfra/scripts/compose-update.sh Vaultwarden $P/QnapVaultwarden scripts/backup.sh >/dev/null 2>&1
+CRON
+crontab /etc/config/crontab && /etc/init.d/crond.sh restart
+crontab -l | grep compose-update\|update.sh
+```
+
+Vaultwarden runs its `scripts/backup.sh` first and is not updated if the backup fails.
+Vault is deliberately **not** auto-updated: a recreated container comes back sealed and
+needs a manual unseal.
