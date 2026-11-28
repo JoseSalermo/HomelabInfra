@@ -1,0 +1,21 @@
+# ImmichFrame settings. Only overrides are listed; everything else uses the
+# defaults from https://immichframe.dev/docs/getting-started/configuration
+General:
+  Interval: 15                    # seconds per photo
+  TransitionDuration: 2
+  ShowPhotoDate: true
+  PhotoDateFormat: 'MMMM d, yyyy' # e.g. "July 4, 2019"
+  ShowImageLocation: true
+  ImageLocationFormat: 'City,State,Country'
+  ShowClock: false
+  ShowProgressBar: false
+  ShowImageDesc: false
+  ShowPeopleDesc: false
+  ShowAlbumName: false
+  Language: en
+Accounts:
+  - ImmichServerUrl: http://immich-server:2283
+    # Read-only Immich API key, created in Immich and saved next to this file.
+    # The file is gitignored; see README.md.
+    ApiKeyFile: /app/Config/api.key
+    ShowMemories: false
