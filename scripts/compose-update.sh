@@ -71,8 +71,19 @@ while bad=$(unhealthy) && [ -n "$bad" ]; do
 done
 
 after=$(snapshot)
-# Names of containers whose image changed (i.e. were updated).
-changed=$(printf '%s\n' "$after" | grep -vxF "$before" | cut -d= -f1 | tr '\n' ' ' | sed 's/ $//')
+# Names of containers whose image changed (i.e. were updated). Plain shell
+# rather than grep -vxF "$before": QNAP's BusyBox grep does not split a
+# multi-line pattern, so it reported every container as changed.
+changed=$(printf '%s\n' "$after" | while IFS= read -r line; do
+    case "
+$before
+" in
+        *"
+$line
+"*) ;;
+        *) printf '%s\n' "${line%%=*}" ;;
+    esac
+done | tr '\n' ' ' | sed 's/ $//')
 
 docker image prune -f >> "$LOG" 2>&1
 log "update done (updated: ${changed:-none})"
