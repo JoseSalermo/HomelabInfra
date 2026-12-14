@@ -10,6 +10,7 @@ esphome/.esphome/
 
 immich/data/
 immich/immichframe/api.key
+immich/location-albums.key
 
 logs/
 

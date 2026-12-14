@@ -55,6 +55,41 @@ The shared `homelab` network must already exist; the HomelabInfra Vault stack cr
 Slideshow settings (interval, date format, what is shown) are in `immichframe/Settings.yml`.
 After editing: `docker compose restart immichframe`.
 
+## Albums by place
+
+ImmichFrame always shows photos in random order and cannot filter by place, but it can
+filter by album. `location_albums.py` makes one album per country and year (for example
+`Place: Spain 2019`) from each photo's GPS location and date, so the slideshow can show one
+trip or a few. It only adds photos: it never removes any or deletes an album, and it
+leaves albums made by hand alone. Photos without GPS are not put in any album. Years are counted in UTC, so a photo
+from late on New Year's Eve can land in the next year.
+
+1. API key: Account settings → API Keys → New API Key, name `location-albums`, with
+   `map.read`, `album.read`, `album.create`, `albumAsset.create`. Save it:
+   ```sh
+   printf '%s' 'PASTE_KEY_HERE' > location-albums.key && chmod 600 location-albums.key
+   ```
+2. Look at the plan (a dry run, nothing changes):
+   ```sh
+   python3 location_albums.py                  # one album per country and year, 20+ photos
+   python3 location_albums.py --by city        # or per city / state, and year
+   python3 location_albums.py --no-per-year    # or all years together
+   ```
+   QTS has no Python, so on the NAS run it in a container:
+   ```sh
+   docker run --rm -v "$PWD":/w -w /w python:3-alpine python location_albums.py
+   ```
+3. Add `--apply` to create the albums. Re-run it after new photos are imported; it only
+   adds what is missing.
+4. To show only some places, put their album IDs (the script prints them) in
+   `immichframe/Settings.yml`, then `docker compose restart immichframe`:
+   ```yaml
+   Accounts:
+     - ...
+       Albums:
+         - 00000000-0000-0000-0000-000000000000   # Place: Spain 2019
+   ```
+
 ## Faces and smart search (optional)
 
 The machine-learning container always runs and idles until it is used.
