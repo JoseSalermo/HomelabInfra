@@ -55,6 +55,21 @@ unhealthy() {
     done | sed 's|^/||' | grep -v ' running healthy$'
 }
 
+# Names of containers whose "name=image-id" line in $after is not in $before,
+# i.e. that were updated. Kept out of grep (QNAP's BusyBox grep -F does not
+# split a multi-line pattern) and out of case-inside-$() (QNAP's sh is an old
+# bash, 3.2-4.2, that cannot parse that).
+updated_names() {
+    printf '%s\n' "$after" | while IFS= read -r line; do
+        found=no
+        for b in $before; do
+            [ "$b" = "$line" ] && found=yes
+        done
+        [ "$found" = no ] && printf '%s\n' "${line%%=*}"
+    done
+    return 0
+}
+
 cd "$DIR" || fail "stack folder $DIR not found"
 log "update start ($DIR)"
 
@@ -80,19 +95,7 @@ if [ -n "$POST_HOOK" ]; then
 fi
 
 after=$(snapshot)
-# Names of containers whose image changed (i.e. were updated). Plain shell
-# rather than grep -vxF "$before": QNAP's BusyBox grep does not split a
-# multi-line pattern, so it reported every container as changed.
-changed=$(printf '%s\n' "$after" | while IFS= read -r line; do
-    case "
-$before
-" in
-        *"
-$line
-"*) ;;
-        *) printf '%s\n' "${line%%=*}" ;;
-    esac
-done | tr '\n' ' ' | sed 's/ $//')
+changed=$(updated_names | tr '\n' ' ' | sed 's/ $//')
 
 docker image prune -f >> "$LOG" 2>&1
 log "update done (updated: ${changed:-none})"
