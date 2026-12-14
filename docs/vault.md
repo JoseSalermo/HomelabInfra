@@ -42,7 +42,9 @@ The persistent Vault storage is the Docker volume named `homelab-vault-data`.
 
 ## Unseal Vault
 
-Vault starts sealed after container or host restarts.
+Vault starts sealed after container or host restarts. On the QNAP, `scripts/vault-unseal.sh --cron`
+runs every 15 minutes and unseals it automatically (see the README's "Weekly updates"). To do it
+by hand:
 
 ```bash
 VAULT_UNSEAL_KEY="$(awk -F': ' '/Unseal Key 1:/ {print $2}' vault/keys/vault-init.txt)"

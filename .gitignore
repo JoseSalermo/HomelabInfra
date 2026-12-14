@@ -3,6 +3,7 @@
 
 vault/keys/*
 vault/tokens/*
+vault/backups/
 
 esphome/secrets.yaml
 esphome/.esphome/
